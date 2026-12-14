@@ -1,181 +1,138 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>کنترل بلیت</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>کنترل ورودی بلیت</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#1e3a8a">
 <script src="core.js"></script>
 <script src="jsQR.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:#f3f4f6;color:#111}
-header{background:#1d4ed8;color:#fff;padding:10px;display:flex;gap:8px;align-items:center}
-header b{flex:1}#st{font-size:12px;background:#ffffff26;border-radius:12px;padding:4px 9px;max-width:50vw;text-align:center}
-button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
-button.g{background:#6b7280}button.r{background:#dc2626}header button{padding:6px 10px;background:#ffffff26}
-main{padding:10px;max-width:760px;margin:auto}section,details{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
-summary{cursor:pointer;font-weight:bold}
-input,select{width:100%;padding:10px;margin:4px 0;border:1px solid #ccc;border-radius:10px;font:inherit;background:#fff}
-input.l{direction:ltr}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-.stats{display:flex;gap:8px;text-align:center}.stats div{flex:1;background:#eef2ff;border-radius:10px;padding:8px}.stats b{display:block;font-size:24px}
-.t{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #eee}
-.t.u span{color:#666}
-video{width:100%;border-radius:10px;background:#000;max-height:50vh}
-#res{padding:14px;border-radius:10px;margin-top:8px;font-size:18px;text-align:center;display:none}
+:root{--p:#1e3a8a;--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mu:#64748b;--ln:#e2e8f0;--ok:#16a34a;--er:#dc2626;--wa:#d97706}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+header{background:var(--p);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:5}
+header b{flex:1;font-size:17px}#st{font-size:12px;background:#ffffff2e;border-radius:12px;padding:4px 9px;max-width:55vw;text-align:center}
+button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;text-align:center}
+button:active{opacity:.85}button:disabled{opacity:.5}button.g{background:#64748b}button.r{background:var(--er)}button.o{background:#fff;color:#2563eb;border:1.5px solid #2563eb}button.sm{padding:6px 10px;font-size:13px}
+header button{padding:6px 10px;background:#ffffff2e}
+main{padding:10px;max-width:760px;margin:auto}
+section{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+section>h3{margin:0 0 8px;font-size:15px}
+input,select{width:100%;padding:11px;margin:4px 0;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff;color:var(--tx)}input.l{direction:ltr;text-align:left}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:0}
+.stats{display:flex;gap:8px;text-align:center}.stats div{flex:1;background:#eff6ff;border-radius:12px;padding:8px 4px;font-size:13px;color:var(--mu)}.stats b{display:block;font-size:26px;color:var(--p)}.stats div.w b{color:var(--wa)}
+.t{display:flex;align-items:center;gap:6px;padding:9px 2px;border-bottom:1px solid var(--ln)}.t:last-child{border:0}
+.t .nm{flex:1;min-width:0}.t .nm b{display:block;font-size:15px}.t .nm small{color:var(--mu)}.t.u .nm b{text-decoration:line-through;color:#94a3b8}
+.bd{font-size:12px;border-radius:10px;padding:3px 8px;white-space:nowrap;background:#dcfce7;color:#166534}
+video{width:100%;border-radius:12px;background:#000;max-height:46vh;object-fit:cover}
+#res{padding:14px;border-radius:12px;margin-top:8px;font-size:19px;text-align:center;display:none;font-weight:bold}
 .ok{background:#bbf7d0}.dup{background:#fde68a}.bad{background:#fecaca}
-.msg{margin:8px 0;font-size:14px;color:#b91c1c;min-height:18px}.hint{font-size:13px;color:#555}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111d;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center;z-index:9}
-#dlg{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:20px}#dlg .bx{background:#fff;border-radius:14px;padding:16px;max-width:420px;width:100%}#dlg p{white-space:pre-line;margin:0 0 12px}
+.msg{margin:8px 0;font-size:14px;color:var(--mu);min-height:18px}.msg.err{color:var(--er)}
+.hint{font-size:13px;color:var(--mu);line-height:1.8}
+#off{display:none;background:#fef3c7;color:#92400e;border-radius:12px;padding:10px;margin-bottom:10px;font-size:13px;line-height:1.8}
+details summary{cursor:pointer;color:var(--mu);font-size:14px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172ae6;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center;z-index:30}
+#dlg{display:none;position:fixed;inset:0;background:#0009;z-index:40;align-items:center;justify-content:center;padding:20px}#dlg .bx{background:#fff;border-radius:14px;padding:16px;max-width:420px;width:100%}#dlg p{white-space:pre-line;margin:0 0 12px}
+.empty{text-align:center;color:var(--mu);padding:14px;font-size:14px}
 </style></head><body>
-<header><b>🎫 کنترل بلیت</b><span id="st"></span><button onclick="sync(true)" title="همگام‌سازی">🔄</button></header>
+<header><b>🎫 کنترل ورودی</b><span id="st"></span><button onclick="doSync()" title="همگام‌سازی">🔄</button></header>
 
-<main id="login" style="display:none"><section>
-<h3 style="margin-top:0">اتصال با توکن</h3>
-<p class="hint">توکن را یک بار وارد کنید. بعد از آن برنامه بدون اینترنت هم بلیت‌ها را بررسی می‌کند.</p>
+<main id="login" style="display:none">
+<section><h3>اتصال با توکن</h3>
+<p class="hint">توکنی را که از مدیر گرفتید وارد کنید. فقط یک‌بار لازم است؛ توکن در همین گوشی ذخیره می‌شود و اطلاعات بلیت‌ها برای کار بدون اینترنت دانلود می‌شود.</p>
 <input id="tok" class="l" type="password" placeholder="github_pat_..." autocomplete="off">
-<input id="dname" placeholder="نام این کنترل‌کننده (مثلاً درب ۱)">
-<div id="pick" style="display:none"><label>مخزن داده:</label><select id="repsel"></select></div>
+<input id="dname" placeholder="نام این دستگاه (مثلاً درب ورودی ۱)">
+<details><summary>پیشرفته</summary><input id="advrepo" class="l" placeholder="فقط اگر لازم شد: نام‌کاربری/tickets-data"></details>
 <div class="msg" id="msg"></div>
-<button style="width:100%" id="bgo" onclick="doConnect()">🔓 اتصال</button>
-</section></main>
+<button style="width:100%" id="bgo" onclick="doLogin()">🔓 اتصال و دانلود اطلاعات</button></section>
+</main>
 
 <main id="app" style="display:none">
+<div id="off">📴 اینترنت قطع است. بلیت‌ها با اطلاعات ذخیره‌شده کنترل می‌شوند و ورودها بعد از وصل شدن اینترنت خودکار برای برنامه‌ی مادر ارسال می‌شود.</div>
 <section>
 <select id="evsel" onchange="selEvent(this.value)"></select>
-<video id="v" playsinline muted style="margin-top:8px"></video><canvas id="c" hidden></canvas>
+<video id="v" playsinline muted></video><canvas id="c" hidden></canvas>
 <div class="row" style="margin-top:8px"><button onclick="startCam()">📷 شروع اسکن</button><button class="g" onclick="stopCam()">⏹ توقف</button><button class="g" id="tb" onclick="torch()">💡 چراغ</button></div>
 <small id="dbg" class="hint"></small><div id="res"></div></section>
 
-<section><div class="stats"><div>کل<b id="s1">0</b></div><div>وارد شده<b id="s2">0</b></div><div>باقی‌مانده<b id="s3">0</b></div></div>
-<input id="q" placeholder="جستجو…" oninput="render()"><div id="list"></div></section>
+<section><div class="stats"><div>کل<b id="s1">۰</b></div><div>وارد شده<b id="s2">۰</b></div><div class="w">باقی‌مانده<b id="s3">۰</b></div></div>
+<input id="q" placeholder="جستجو (نام یا کد ملی)…" oninput="render()"><div id="list"></div></section>
 
-<details><summary>⚙️ تنظیمات</summary>
-<p class="hint" id="conn"></p>
-<input id="dn2" placeholder="نام این کنترل‌کننده" onchange="TK.LS('tk-devname',this.value.trim()||'کنترل');sync(true)">
-<button class="r" style="width:100%;margin-top:8px" onclick="doLogout()">🚪 خروج و پاک‌کردن توکن از این گوشی</button></details>
+<section><h3>⚙️ این دستگاه</h3>
+<p class="hint" id="info"></p>
+<div class="row"><input id="dn2" placeholder="نام دستگاه"><button class="o" style="flex:none" onclick="rename()">ذخیره نام</button></div>
+<div class="row" style="margin-top:6px"><button class="r" onclick="doWipe()">🚪 خروج و پاک‌کردن اطلاعات این گوشی</button></div></section>
 </main>
 <div id="dlg"><div class="bx"><p id="dm"></p><div class="row"><button id="dy">بله</button><button class="g" id="dn">خیر</button></div></div></div>
 <div id="toast"></div>
 
 <script>
 const $=s=>document.querySelector(s);
-const {esc,nz,toFa,LS}=TK;
-window.onerror=m=>{try{toast('خطا: '+m)}catch(e){}};
+const {esc,nz,toFa}=TK;
+TK.init('check');
+window.onerror=(m)=>{try{toast('خطا: '+m)}catch(e){}};
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,4000)}
 function ask(m){return new Promise(r=>{$('#dm').textContent=m;const d=$('#dlg');d.style.display='flex';const f=v=>{d.style.display='none';r(v)};$('#dy').onclick=()=>f(true);$('#dn').onclick=()=>f(false)})}
-const tm=t=>new Date(t).toLocaleTimeString('fa-IR');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const hm=at=>new Date(at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+function ago(t){if(!t)return'هنوز نه';const s=Math.max(0,(Date.now()-t)/1000);if(s<60)return'چند ثانیه پیش';if(s<3600)return toFa(Math.floor(s/60))+' دقیقه پیش';if(s<86400)return toFa(Math.floor(s/3600))+' ساعت پیش';return toFa(Math.floor(s/86400))+' روز پیش'}
+let active=TK.LS('tk-active');
+const cur=()=>{const e=active&&TK.S.data[active];return e&&!e.deleted?e:null};
 
-const DEV=LS('tk-dev')||(()=>{const d=TK.rnd(8);LS('tk-dev',d);return d})();
-const devName=()=>LS('tk-devname')||'کنترل';
-let EVL,ESH,MINE,OTH,OSH,SH,DIRTY,active,status='idle',smsg='';
-function loadMem(){EVL=LS('tk-ev')||{};ESH=LS('tk-esha')||{};MINE=LS('tk-mine')||{};OTH=LS('tk-oth')||{};OSH=LS('tk-osh')||{};SH=LS('tk-sh')||{};DIRTY=new Set(LS('tk-dirty')||[]);active=LS('tk-active')}
-function saveAll(){LS('tk-ev',EVL);LS('tk-esha',ESH);LS('tk-mine',MINE);LS('tk-oth',OTH);LS('tk-osh',OSH);LS('tk-sh',SH);LS('tk-dirty',[...DIRTY])}
-loadMem();
-const evList=()=>Object.values(EVL).sort((a,b)=>(a.created||0)-(b.created||0));
-const cur=()=>EVL[active]||null;
+/* ---------- ورود با توکن ---------- */
+function showLogin(msg){stopCam();$('#app').style.display='none';$('#login').style.display='block';$('#st').textContent='';
+ const m=$('#msg');if(msg){m.className='msg err';m.textContent='⛔ '+msg+' (اطلاعات از این گوشی پاک شد؛ توکن معتبر را دوباره وارد کنید)'}else{m.className='msg';m.textContent=''}}
+async function doLogin(){const m=$('#msg');m.className='msg';m.textContent='در حال بررسی…';$('#bgo').disabled=true;
+ TK.S.mine.name=$('#dname').value.trim()||('کنترل '+toFa(Math.floor(10+Math.random()*90)));
+ try{await TK.login($('#tok').value,$('#advrepo').value);$('#tok').value='';m.textContent='';enterApp()}catch(e){m.className='msg err';m.textContent=e.message}$('#bgo').disabled=false}
+function doSync(){toast('در حال همگام‌سازی…');TK.sync()}
+async function doWipe(){const p=TK.S.mineDirty?'\nهشدار: ورودهای ارسال‌نشده‌ی این گوشی از دست می‌روند!':'';if(!await ask('از این گوشی خارج می‌شوید و توکن و اطلاعات ذخیره‌شده پاک می‌شود.'+p))return;stopCam();TK.wipe();active=null;showLogin()}
+function rename(){const n=$('#dn2').value.trim();if(!n)return;TK.setName(n);toast('نام دستگاه ذخیره شد');render()}
+function enterApp(){$('#login').style.display='none';$('#app').style.display='block';TK.S.onChange=render;TK.S.onStatus=updStatus;TK.S.onAuthLost=m=>{active=null;showLogin(m)};
+ autoSel();$('#dn2').value=TK.S.mine.name||'';updStatus(TK.S.status,TK.S.msg);render();TK.start()}
+function updStatus(s,m){const d=TK.S.mineDirty,mp={ok:'🟢 همگام',syncing:'🟡 در حال ارسال…',offline:'📴 آفلاین',error:'🟠 '+m,idle:'⏳ در حال اتصال…'};
+ $('#st').textContent=(mp[s]||s)+(d&&s!=='ok'&&s!=='syncing'?' — ورودهای ارسال‌نشده':'');$('#off').style.display=s==='offline'?'block':'none'}
+addEventListener('offline',()=>updStatus('offline',''));
 
-function setSt(s,m){status=s;smsg=m||'';updSt()}
-function updSt(){const n=DIRTY.size,mp={ok:'🟢 همگام',syncing:'🟡 همگام‌سازی…',offline:'🔴 آفلاین',error:'🟠 '+smsg,idle:'⏳'};
- $('#st').textContent=(mp[status]||status)+(n&&status!=='ok'?' ('+n+' رویداد در انتظار ارسال)':'')}
-
-/* ---------- ورود ---------- */
-let syncTimer;
-TK.S.onLost=()=>{stopCam();loadMem();showLogin('دسترسی قطع شد: توکن حذف، منقضی یا باطل شده است. توکن جدید وارد کنید.')};
-function showLogin(msg){stopCam();clearInterval(syncTimer);$('#app').style.display='none';$('#login').style.display='block';$('#dname').value=LS('tk-devname')||'';const m=$('#msg');m.style.color='#b91c1c';m.textContent=msg||''}
-async function doConnect(){const m=$('#msg'),b=$('#bgo');m.style.color='#555';const t=$('#tok').value.trim();
- if(!t)return m.textContent='توکن را وارد کنید';
- if($('#pick').style.display!=='none')return finish(t,JSON.parse($('#repsel').value));
- m.textContent='در حال بررسی…';b.disabled=true;const d=await TK.discover(t);b.disabled=false;
- if(d.err){m.style.color='#b91c1c';return m.textContent=d.err}
- if(d.list.length===1)return finish(t,d.list[0]);
- $('#repsel').innerHTML=d.list.map(x=>`<option value='${esc(JSON.stringify(x))}'>${esc(x.o+'/'+x.r)}</option>`).join('');
- $('#pick').style.display='block';m.textContent='مخزن را انتخاب کنید و دوباره «اتصال» را بزنید'}
-function finish(t,r){const prev=LS('tk-repo');if(prev&&(prev.o!==r.o||prev.r!==r.r)){TK.logout();loadMem()}
- LS('tk-devname',$('#dname').value.trim()||'کنترل');TK.connect(t,r);$('#tok').value='';$('#pick').style.display='none';$('#msg').textContent='';enterApp()}
-async function doLogout(){const n=DIRTY.size;
- if(!await ask(n?'ورودهای ارسال‌نشده‌ی این گوشی از بین می‌رود. مطمئنید؟':'توکن و اطلاعات این گوشی پاک شود؟'))return;
- TK.logout();loadMem();showLogin('')}
-function enterApp(){$('#login').style.display='none';$('#app').style.display='block';$('#conn').textContent='متصل به مخزن: '+TK.S.repo.o+'/'+TK.S.repo.r;$('#dn2').value=devName();
- render();updSt();sync(true);clearInterval(syncTimer);syncTimer=setInterval(()=>sync(),20000)}
-addEventListener('online',()=>sync(true));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-
-/* ---------- همگام‌سازی (فقط وقتی اینترنت هست) ---------- */
-let syncing=false,again=false,lastHb=0,lastOk=0;
-async function upsert(path,obj){let sha=SH[path];
- for(let a=0;a<3;a++){const r=await TK.putJSON(path,obj,sha,'sync');
-  if(r.ok){SH[path]=r.sha;return}
-  const g=await TK.getJSON(path);sha=g?g.sha:undefined}
- throw new Error('تداخل در ذخیره')}
-async function pullEvents(){const L=await TK.listDir('events')||[],seen=new Set();
- for(const f of L){if(!/^[a-z0-9]{4,20}\.json$/.test(f.name))continue;const eid=f.name.slice(0,-5);seen.add(eid);
-  if(ESH[eid]===f.sha&&EVL[eid])continue;
-  const g=await TK.getJSON('events/'+f.name);
-  if(!g||!g.data||g.data.eid!==eid||typeof g.data.secret!=='string'||typeof g.data.tickets!=='object')continue;
-  EVL[eid]=g.data;ESH[eid]=g.sha}
- for(const k of Object.keys(EVL))if(!seen.has(k)){delete EVL[k];delete ESH[k];delete MINE[k];delete OTH[k];DIRTY.delete(k)}
- if(!EVL[active]){const l=evList();active=l.length?l[l.length-1].eid:null;LS('tk-active',active)}}
-async function pullOthers(eid){const L=await TK.listDir('checkins/'+eid)||[];OTH[eid]=OTH[eid]||{};
- for(const f of L){if(!/^[a-z0-9]{4,20}\.json$/.test(f.name)||f.name===DEV+'.json')continue;
-  const key=eid+'/'+f.name;if(OSH[key]===f.sha)continue;
-  const g=await TK.getJSON('checkins/'+key);if(!g||!g.data)continue;
-  for(const [id,ts] of Object.entries(g.data.used||{})){const c=OTH[eid][id];if(!c||ts<c.t)OTH[eid][id]={t:ts,n:g.data.name||g.data.dev}}
-  OSH[key]=f.sha}}
-async function heartbeat(){await upsert('devices/'+DEV+'.json',{dev:DEV,name:devName(),seen:Date.now(),eid:active||'',n:Object.keys(MINE[active]||{}).length})}
-function fail(e){if(e&&e.kind==='auth')return;if(e&&e.kind==='offline')setSt('offline');else setSt('error',TK.errMsg(e))}
-async function sync(force){
- if(!TK.S.tok||!TK.S.repo)return;
- if(navigator.onLine===false){setSt('offline');return}
- if(syncing){again=true;return}
- syncing=true;
- try{setSt('syncing');
-  if(force||Date.now()-lastOk>300000){await TK.repoOk();lastOk=Date.now()}
-  await pullEvents();
-  for(const eid of [...DIRTY]){
-   if(!EVL[eid]){DIRTY.delete(eid);continue}
-   DIRTY.delete(eid);
-   try{await upsert('checkins/'+eid+'/'+DEV+'.json',{dev:DEV,name:devName(),used:Object.assign({},MINE[eid]),t:Date.now()})}
-   catch(e){DIRTY.add(eid);throw e}}
-  if(active&&EVL[active])await pullOthers(active);
-  if(force||Date.now()-lastHb>50000){await heartbeat();lastHb=Date.now()}
-  setSt('ok')}
- catch(e){fail(e)}
- finally{syncing=false;if(TK.S.tok)saveAll();render();if(again){again=false;setTimeout(()=>sync(),300)}}}
-
-/* ---------- نمایش ---------- */
-function selEvent(id){if(EVL[id]){active=id;LS('tk-active',id);render();sync(true)}}
-function usedOf(eid,id){const m=(MINE[eid]||{})[id];if(m)return{t:m,n:'این دستگاه'};return (OTH[eid]||{})[id]||null}
-function render(){if($('#app').style.display==='none')return;
- const L=evList();if(!cur()){active=L.length?L[L.length-1].eid:null;LS('tk-active',active)}
- const e=cur(),sel=$('#evsel');
- sel.innerHTML=L.map(x=>`<option value="${esc(x.eid)}" ${e&&x.eid===e.eid?'selected':''}>${esc(x.title)}${x.date?' — '+esc(x.date):''}</option>`).join('')||'<option>— رویدادی دریافت نشده (اینترنت لازم است) —</option>';
- sel.disabled=!L.length;
- const T=e?Object.values(e.tickets).sort((a,b)=>(a.ts||0)-(b.ts||0)):[],u=e?T.filter(t=>usedOf(e.eid,t.id)).length:0,q=nz($('#q').value.trim());
- $('#s1').textContent=T.length;$('#s2').textContent=u;$('#s3').textContent=T.length-u;
- $('#list').innerHTML=T.filter(t=>!q||nz(t.fn+' '+t.ln+t.nid).includes(q)).map(t=>{const w=usedOf(e.eid,t.id);
-  return `<div class="t ${w?'u':''}"><span>${esc(t.fn)} ${esc(t.ln)} — ${esc(t.nid)}${w?'<br><small>✅ '+esc(tm(w.t))+' · '+esc(w.n)+'</small>':''}</span>${w?'':`<button class="g" data-id="${esc(t.id)}">ثبت ورود</button>`}</div>`}).join('');
- updSt()}
-$('#list').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;const e=cur();if(!e)return;
- const t=e.tickets[b.dataset.id];if(t&&await ask('ورود «'+t.fn+' '+t.ln+'» ثبت شود؟'))mark(e.eid,t.id)};
-
-/* ---------- ثبت ورود (آفلاین هم کار می‌کند) ---------- */
-function mark(eid,id){MINE[eid]=MINE[eid]||{};if(!MINE[eid][id])MINE[eid][id]=Date.now();DIRTY.add(eid);saveAll();render();sync()}
+/* ---------- رویداد و لیست ---------- */
+function autoSel(){if(!cur()){const L=TK.events();active=L.length?L[L.length-1].eid:null;TK.LS('tk-active',active)}}
+function selEvent(id){if(TK.S.data[id]){active=id;TK.LS('tk-active',id);render()}}
+function enter(id,manual){const e=cur();if(!e)return;TK.markEntry(e.eid,id);TK.bump('ok');render()}
+function render(){if($('#app').style.display==='none')return;autoSel();const sel=$('#evsel'),L=TK.events(),e=cur();
+ sel.innerHTML=L.map(x=>`<option value="${esc(x.eid)}" ${e&&x.eid===e.eid?'selected':''}>${esc(x.title)}${x.date?' — '+esc(toFa(x.date)):''}</option>`).join('')||'<option>— هنوز اطلاعاتی دریافت نشده —</option>';sel.disabled=!L.length;
+ TK.setAct(e?e.title:'');
+ const M=e?TK.entryMap(e.eid):new Map(),T=TK.tickets(e),u=T.filter(t=>M.has(t.id)).length,q=nz($('#q').value.trim());
+ $('#s1').textContent=toFa(T.length);$('#s2').textContent=toFa(u);$('#s3').textContent=toFa(T.length-u);
+ $('#list').innerHTML=T.filter(t=>!q||nz(t.fn+' '+t.ln+t.nid).includes(q)).map(t=>{const x=M.get(t.id);
+  return `<div class="t ${x?'u':''}"><div class="nm"><b>${esc(t.fn)} ${esc(t.ln)}</b><small>${esc(toFa(t.nid))}</small></div>${x?`<span class="bd">✅ ${hm(x.at)}</span>`:`<button class="g sm" data-id="${esc(t.id)}">ثبت ورود</button>`}</div>`}).join('')
+  ||'<div class="empty">'+(L.length?'بلیتی ثبت نشده':'اطلاعات هنوز دریافت نشده؛ یک‌بار اینترنت لازم است')+'</div>';
+ $('#info').innerHTML='آخرین همگام‌سازی با مادر: <b>'+ago(TK.S.last)+'</b> · متصل به '+esc(TK.S.creds?TK.S.creds.o+'/'+TK.S.creds.r:'')+'<br>اسکن‌ها: ✅ '+toFa(TK.S.mine.st.ok||0)+' · ⚠️ '+toFa(TK.S.mine.st.dup||0)+' · ❌ '+toFa(TK.S.mine.st.bad||0);
+ updStatus(TK.S.status,TK.S.msg)}
+$('#list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const ev=cur(),t=ev&&ev.tickets[b.dataset.id];
+ if(t&&await ask('ورود «'+t.fn+' '+t.ln+'» ثبت شود؟'))enter(t.id,1)};
+setInterval(()=>{if(!document.hidden&&$('#app').style.display!=='none')render()},15000);
 
 /* --- scanner --- */
-let stream,det,on=false,last='',lt=0;const v=$('#v');
+let wl,stream,det,on=false,last='',lt=0;const v=$('#v');
 function camErr(e){const n=(e&&e.name)||'';
- if(n==='NotAllowedError'||n==='PermissionDeniedError')return'اجازه‌ی دوربین داده نشده. در تنظیمات مرورگر یا اندروید، دسترسی Camera را روی Allow بگذارید. ('+n+')';
- if(n==='NotReadableError'||n==='AbortError')return'دوربین در حال استفاده‌ی برنامه یا تب دیگری است. ('+n+')';
+ if(n==='NotAllowedError'||n==='PermissionDeniedError')return'اجازه‌ی دوربین داده نشده. در Chrome: منو ← Settings ← Site settings ← Camera، و در تنظیمات اندروید: Apps ← Chrome ← Permissions ← Camera را روی Allow بگذارید. ('+n+')';
+ if(n==='NotReadableError'||n==='AbortError')return'دوربین در حال استفاده‌ی برنامه یا تب دیگری است. تب‌های Chrome و برنامه‌های دوربین را ببندید و دوباره امتحان کنید. ('+n+')';
  if(n==='NotFoundError'||n==='OverconstrainedError')return'دوربین پیدا نشد. ('+n+')';
+ if(n==='SecurityError')return'مرورگر دسترسی دوربین را در این حالت مسدود کرده است. ('+n+')';
  return'خطای دوربین: '+n+' '+((e&&e.message)||'')}
-async function startCam(){try{if(!cur())return toast('اول یک رویداد انتخاب کنید (برای بار اول اینترنت لازم است)');stopCam();det=null;
- try{if('BarcodeDetector'in window)det=new BarcodeDetector({formats:['qr_code']})}catch(e){}
- if(!det&&typeof jsQR!=='function')return toast('اسکنر موجود نیست: فایل jsQR.js را کنار index.html بگذارید');
+async function startCam(){try{if(!cur())return toast('اول یک رویداد انتخاب کنید (یا منتظر همگام‌سازی بمانید)');stopCam();det=null;try{if('BarcodeDetector'in window)det=new BarcodeDetector({formats:['qr_code']})}catch(e){}
+ if(!det&&typeof jsQR!=='function')return toast('اسکنر در این گوشی موجود نیست: فایل jsQR.js را کنار index.html بگذارید');
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});v.srcObject=stream;await v.play();
  try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
- on=true;$('#dbg').textContent='اسکنر داخلی: '+(det?'بله':'خیر')+' | jsQR: '+(typeof jsQR==='function'?'بله':'خیر');loop()}catch(e){toast(camErr(e))}}
-let tOn=false;function stopCam(){on=false;tOn=false;const b=$('#tb');if(b)b.textContent='💡 چراغ';if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
-async function torch(){try{const t=stream&&stream.getVideoTracks()[0];if(!t)return toast('اول اسکن را شروع کنید');
- if(!(t.getCapabilities&&t.getCapabilities().torch))return toast('این گوشی/مرورگر کنترل چراغ را پشتیبانی نمی‌کند');
+ on=true;try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}$('#dbg').textContent='اسکنر داخلی: '+(det?'بله':'خیر')+' | jsQR: '+(typeof jsQR==='function'?'بله':'خیر')+' | تصویر: '+v.videoWidth+'x'+v.videoHeight;loop()}catch(e){toast(camErr(e))}}
+let tOn=false;function stopCam(){on=false;tOn=false;const b=$('#tb');if(b)b.textContent='💡 چراغ';if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;try{if(wl)wl.release()}catch(e){}wl=null}
+async function findTorchCam(){const open=d=>navigator.mediaDevices.getUserMedia({video:d?{deviceId:{exact:d.deviceId},width:{ideal:1280},height:{ideal:720}}:{facingMode:'environment'}});
+ const use=async s=>{stream=s;v.srcObject=s;await v.play();return s.getVideoTracks()[0]};
+ let ds=[];try{ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){}
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ for(const d of ds){try{const s=await open(d),t=s.getVideoTracks()[0];if(t.getCapabilities&&t.getCapabilities().torch)return await use(s);s.getTracks().forEach(x=>x.stop())}catch(e){}}
+ try{await use(await open())}catch(e){}return null}
+async function torch(){try{let t=stream&&stream.getVideoTracks()[0];if(!t)return toast('اول اسکن را شروع کنید');if(!(t.getCapabilities&&t.getCapabilities().torch)){t=await findTorchCam();if(!t)return toast('این گوشی/مرورگر کنترل چراغ را پشتیبانی نمی‌کند. چراغ‌قوه‌ی گوشی را از نوار بالای صفحه روشن کنید.')}
  tOn=!tOn;await t.applyConstraints({advanced:[{torch:tOn}]});$('#tb').textContent=tOn?'💡 خاموش':'💡 چراغ'}catch(e){tOn=false;toast('روشن‌کردن چراغ ممکن نشد')}}
 async function loop(){if(!on)return;try{let t=null;
  if(det){try{const r=await det.detect(v);if(r[0])t=r[0].rawValue}catch(e){det=null}}
@@ -183,21 +140,23 @@ async function loop(){if(!on)return;try{let t=null;
   const q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(q)t=q.data}
  if(t){const n=Date.now();if(t===last&&n-lt<1500)lt=n;else{last=t;lt=n;await check(t)}}}catch(e){}
  requestAnimationFrame(loop)}
+
 function beep(c){try{const a=window._a||(window._a=new AudioContext()),o=a.createOscillator();o.frequency.value=c=='ok'?880:c=='dup'?400:160;o.connect(a.destination);o.start();o.stop(a.currentTime+(c=='bad'?.6:.15))}catch(e){}}
 function show(c,m){beep(c);const r=$('#res');r.className=c;r.style.display='block';r.textContent=m;navigator.vibrate&&navigator.vibrate(c=='ok'?100:[200,100,200])}
 
-/* بررسی کاملاً محلی با راز رویداد (HMAC)، بدون نیاز به اینترنت */
-async function check(txt){const p=String(txt).trim().split('.');
- if(p.length!==2||!/^[a-z2-9]{10}$/.test(p[0])||!/^[0-9a-f]{12}$/.test(p[1]))return show('bad','❌ نامعتبر: این QR مربوط به بلیت‌های این سامانه نیست');
- const a=cur();if(!a)return show('bad','رویدادی انتخاب نشده');
- const t=a.tickets[p[0]];
- if(!t){const other=evList().find(e=>e.tickets[p[0]]);
-  return show('bad',other?'⚠️ این بلیت برای رویداد «'+other.title+'» است، نه رویداد انتخاب‌شده':'❌ بلیت پیدا نشد: جعلی است یا هنوز همگام نشده (یک بار اینترنت وصل کنید)')}
- if(p[1]!==t.sig||p[1]!==await TK.sig(a.secret,p[0]))return show('bad','❌ نامعتبر: بلیت جعلی است');
- const w=usedOf(a.eid,t.id);
- if(w)return show('dup','⚠️ قبلاً وارد شده: '+t.fn+' '+t.ln+' ('+tm(w.t)+' · '+w.n+')');
- mark(a.eid,t.id);show('ok','✅ معتبر: '+t.fn+' '+t.ln)}
 
-if(TK.S.tok&&TK.S.repo)enterApp();else showLogin('');
+let lastFresh=0;
+async function fresh(){if(navigator.onLine===false||Date.now()-lastFresh<8000)return;lastFresh=Date.now();try{await Promise.race([TK.pullChecks(),sleep(1200)])}catch(e){}}
+async function check(t){const p=String(t).trim().split('.');
+ if(p.length!==2||!/^[a-z2-9]{10}$/.test(p[0])||!/^[0-9a-f]{12}$/.test(p[1])){TK.bump('bad');return show('bad','❌ نامعتبر: این QR مربوط به بلیت‌های این سامانه نیست')}
+ let f=TK.findTicket(p[0]);if(!f){lastFresh=0;await fresh();f=TK.findTicket(p[0])}
+ if(!f){TK.bump('bad');return show('bad','❌ بلیت پیدا نشد: جعلی است یا هنوز همگام نشده')}
+ if(p[1]!==f.t.sig||p[1]!==await TK.sig(f.e.secret,p[0])){TK.bump('bad');return show('bad','❌ نامعتبر: بلیت جعلی است')}
+ const a=cur();if(!a||f.e.eid!==a.eid)return show('bad','⚠️ این بلیت برای رویداد «'+f.e.title+'» است، نه رویداد انتخاب‌شده');
+ let x=TK.entryOf(f.e.eid,p[0]);if(!x){await fresh();x=TK.entryOf(f.e.eid,p[0])}
+ const k=f.t;if(x){TK.bump('dup');render();return show('dup','⚠️ قبلاً وارد شده: '+k.fn+' '+k.ln+' ('+hm(x.at)+' — '+x.name+')')}
+ enter(k.id);show('ok','✅ معتبر: '+k.fn+' '+k.ln)}
+
+if(TK.S.creds)enterApp();else showLogin();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>

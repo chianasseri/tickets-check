@@ -1,14 +1,14 @@
 {
- "name": "کنترل ورودی بلیت",
- "short_name": "کنترل",
- "id": "./tickets-check",
+ "name": "برنامه مادر — بلیت",
+ "short_name": "مادر",
+ "id": "./tickets-mother",
  "lang": "fa",
  "dir": "rtl",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
- "background_color": "#1e3a8a",
- "theme_color": "#1e3a8a",
+ "background_color": "#047857",
+ "theme_color": "#047857",
  "icons": [
   {
    "src": "icon-192.png",

@@ -74,7 +74,7 @@ async function verify(c){let r;try{r=await gh('GET',repo(c),null,{creds:c})}catc
  if(r.s!==200)return{ok:false,why:'خطای GitHub: '+r.s};
  if(r.j.private!==true)return{ok:false,why:'این مخزن عمومی (Public) است! برای حفظ اطلاعات مشتریان باید مخزن Private باشد.'};
  let w;const base=repo(c)+'/contents/';
- if(ROLE==='mother'){let sha;try{const g=await gh('GET',base+'meta.json',null,{creds:c});if(g.s===200)sha=g.j.sha}catch(e){}
+ if(ROLE!=='check'){let sha;try{const g=await gh('GET',base+'meta.json',null,{creds:c});if(g.s===200)sha=g.j.sha}catch(e){}
   const body={message:'check',content:b64(enc.encode(JSON.stringify({app:'tickets',t:now()})))};if(sha)body.sha=sha;w=await gh('PUT',base+'meta.json',body,{creds:c})}
  else{const dev=S.mine.dev;let sha;try{const g=await gh('GET',base+'presence/'+dev+'.json',null,{creds:c});if(g.s===200)sha=g.j.sha}catch(e){}
   const body={message:'hello',content:b64(enc.encode(JSON.stringify({dev,name:S.mine.name||'',seen:now(),st:S.mine.st})))};if(sha)body.sha=sha;w=await gh('PUT',base+'presence/'+dev+'.json',body,{creds:c});
@@ -98,7 +98,8 @@ function authLost(msg){wipe();S.onAuthLost(msg||'دسترسی توکن قطع ش
 
 /* ---- ادغام رویداد (فقط مادر روی آن می‌نویسد؛ ادغام برای هم‌زمانی چند گوشیِ مادر) ---- */
 function mergeEvent(a,b){if(!a)return b;if(!b)return a;const p=(a.mu||0)>=(b.mu||0)?a:b;
- const m={eid:a.eid,secret:a.secret||b.secret,title:p.title,date:p.date,time:p.time,mu:p.mu||0,created:Math.min(a.created||Infinity,b.created||Infinity),updated:Math.max(a.updated||0,b.updated||0),deleted:!!(a.deleted||b.deleted),tickets:{}};
+ const m={eid:a.eid,secret:a.secret||b.secret,title:p.title,date:p.date,time:p.time,mu:p.mu||0,created:Math.min(a.created||Infinity,b.created||Infinity),updated:Math.max(a.updated||0,b.updated||0),deleted:!!(a.deleted||b.deleted),ra:Math.max(a.ra||0,b.ra||0),rd:{},tickets:{}};
+ for(const d of new Set([...Object.keys(a.rd||{}),...Object.keys(b.rd||{})]))m.rd[d]=Math.max((a.rd||{})[d]||0,(b.rd||{})[d]||0);
  for(const id of new Set([...Object.keys(a.tickets||{}),...Object.keys(b.tickets||{})])){const x=(a.tickets||{})[id],y=(b.tickets||{})[id];
   if(!x||!y){m.tickets[id]=x||y;continue}
   const t=Object.assign({},x,y,{ru:Math.max(x.ru||0,y.ru||0)});if(x.del||y.del)t.del=1;m.tickets[id]=t}
@@ -108,7 +109,7 @@ function mergeEvent(a,b){if(!a)return b;if(!b)return a;const p=(a.mu||0)>=(b.mu|
 async function pullEvents(){const l=await list('events');if(l===null)return;let ch=false;const seen=new Set();
  for(const f of l){if(!/^[a-z0-9]{4,20}\.json$/.test(f.name))continue;const eid=f.name.slice(0,-5);seen.add(eid);if(S.shas[eid]===f.sha)continue;
   const ev=await getJson(repo()+'/contents/events/'+f.name);if(!ev||ev.eid!==eid||typeof ev.secret!=='string'||typeof ev.tickets!=='object')continue;
-  if(ROLE==='mother'){S.data[eid]=mergeEvent(S.data[eid],ev);if(canon(S.data[eid])!==canon(ev))S.dirty.add(eid)}else S.data[eid]=ev;
+  if(ROLE!=='check'){S.data[eid]=mergeEvent(S.data[eid],ev);if(canon(S.data[eid])!==canon(ev))S.dirty.add(eid)}else S.data[eid]=ev;
   S.shas[eid]=f.sha;ch=true}
  if(ROLE==='check')for(const eid of Object.keys(S.data))if(!seen.has(eid)){delete S.data[eid];delete S.shas[eid];ch=true}
  persist();if(ch)S.onChange()}
@@ -152,7 +153,7 @@ async function cycle(mode){if(!S.creds)return;if(busy){rerun=(mode==='push'&&rer
   if(r.s!==304&&r.s!==200)throw httpErr(r);
   if(r.s===200&&r.j.private!==true){setStatus('error','مخزن عمومی (Public) شده است! فوراً آن را Private کنید.');return}
   if(S.dirty.size||S.mineDirty)setStatus('syncing');
-  if(ROLE==='mother'){if(S.dirty.size)await flushEvents();if(mode!=='push'){await pullEvents();await pullChecks();await pullPres();if(S.dirty.size)await flushEvents()}}
+  if(ROLE!=='check'){if(S.dirty.size)await flushEvents();if(mode!=='push'){await pullEvents();await pullChecks();if(ROLE==='mother')await pullPres();if(S.dirty.size)await flushEvents()}}
   else{await flushMine(mode==='first');if(mode!=='push'){await pullEvents();await pullChecks()}}
   S.last=now();persist();slow=false;setStatus('ok')
  }catch(e){fail(e)}finally{busy=false;
@@ -160,7 +161,7 @@ async function cycle(mode){if(!S.creds)return;if(busy){rerun=(mode==='push'&&rer
   else if((S.dirty.size||S.mineDirty)&&S.creds&&S.status!=='auth'){clearTimeout(ftm);ftm=setTimeout(()=>cycle('push'),slow?60000:5000)}}}
 const sync=()=>cycle('full');
 function schedPush(fast){clearTimeout(ftm);ftm=setTimeout(()=>cycle('push'),fast?600:1500)}
-function start(){stop();if(!S.creds)return;cycle(ROLE==='check'?'first':'full');timer=setInterval(()=>{if(!document.hidden)cycle('full')},ROLE==='mother'?15000:20000)}
+function start(){stop();if(!S.creds)return;cycle(ROLE==='check'?'first':'full');timer=setInterval(()=>{if(!document.hidden)cycle('full')},ROLE==='check'?20000:15000)}
 addEventListener('online',()=>{if(S.creds)cycle('full')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.creds)cycle('full')});
 
@@ -176,14 +177,20 @@ function delTicket(eid,id){const t=S.data[eid].tickets[id];if(t){t.del=1;touch(e
 function delAll(eid){for(const t of Object.values(S.data[eid].tickets))t.del=1;touch(eid)}
 /* لغو ورودِ ثبت‌شده (فقط مادر): ورودهای قبل از این لحظه نادیده گرفته می‌شوند */
 function resetEntry(eid,id){const t=S.data[eid].tickets[id];if(t){t.ru=now();touch(eid,true)}}
+/* لغو همه‌ی ورودها / لغو ورودهای یک دستگاه کنترل (فقط مادر) */
+function resetAll(eid){S.data[eid].ra=now();touch(eid,true)}
+function resetDev(eid,dev){const e=S.data[eid];e.rd=e.rd||{};e.rd[dev]=now();touch(eid,true)}
 /* ---- ورودها (از همه‌ی دستگاه‌های کنترل) ---- */
+const okAt=(e,t,dev,at)=>at>(t.ru||0)&&at>(e.ra||0)&&at>((e.rd||{})[dev]||0);
 const srcs=()=>{const a=Object.values(S.checks);if(ROLE==='check'&&S.mine)a.push(S.mine);return a};
 const devName=d=>(d.name&&d.name.trim())||(S.pres[d.dev]&&S.pres[d.dev].name)||('دستگاه '+String(d.dev).slice(0,4));
 function entryMap(eid){const e=S.data[eid],m=new Map();if(!e)return m;
- for(const d of srcs()){const o=d.ev&&d.ev[eid];if(!o)continue;for(const id in o){const t=e.tickets[id];if(!t||t.del)continue;const at=o[id];if(!(at>(t.ru||0)))continue;
+ for(const d of srcs()){const o=d.ev&&d.ev[eid];if(!o)continue;for(const id in o){const t=e.tickets[id];if(!t||t.del)continue;const at=o[id];if(!okAt(e,t,d.dev,at))continue;
   const p=m.get(id);if(!p||at<p.at)m.set(id,{at,dev:d.dev,name:devName(d)})}}return m}
+function devEntries(eid,dev){const e=S.data[eid],d=S.checks[dev],o=d&&d.ev&&d.ev[eid],L=[];if(!e||!o)return L;
+ for(const id in o){const t=e.tickets[id];if(t&&!t.del&&okAt(e,t,dev,o[id]))L.push({id,at:o[id],t})}return L.sort((a,b)=>b.at-a.at)}
 function entryOf(eid,id){const e=S.data[eid],t=e&&e.tickets[id];if(!t)return null;let best=null;
- for(const d of srcs()){const at=d.ev&&d.ev[eid]&&d.ev[eid][id];if(at&&at>(t.ru||0)&&(!best||at<best.at))best={at,dev:d.dev,name:devName(d)}}return best}
+ for(const d of srcs()){const at=d.ev&&d.ev[eid]&&d.ev[eid][id];if(at&&okAt(e,t,d.dev,at)&&(!best||at<best.at))best={at,dev:d.dev,name:devName(d)}}return best}
 function devices(){const L={};for(const d of Object.values(S.pres))L[d.dev]={dev:d.dev,name:d.name||'',seen:d.seen||0,act:d.act||'',st:d.st||{ok:0,dup:0,bad:0}};
  for(const d of Object.values(S.checks))if(!L[d.dev])L[d.dev]={dev:d.dev,name:d.name||'',seen:0,act:'',st:{ok:0,dup:0,bad:0}};
  return Object.values(L).map(x=>Object.assign(x,{online:now()-x.seen<ONLINE_MS,name:x.name||devName({dev:x.dev})})).sort((a,b)=>(b.online-a.online)||(b.seen-a.seen))}
@@ -194,5 +201,5 @@ function setName(n){S.mine.name=n.trim();S.mineDirty=true;persist();schedPush(tr
 function setAct(t){if(S.mine&&S.mine.act!==t){S.mine.act=t;persist()}}
 function findTicket(id){for(const e of events()){const t=e.tickets[id];if(t&&!t.del)return{e,t}}return null}
 return{S,LS,esc,rnd,fa2en,nz,toFa,okNid,sig,init,login,discover,verify,wipe,authLost,stop,start,sync,pullChecks,pullEvents,setStatus,events,tickets,
- newEvent,setMeta,delEvent,addTicket,delTicket,delAll,resetEntry,entryMap,entryOf,devices,markEntry,bump,setName,setAct,findTicket,mergeEvent,b64,unb64,ONLINE_MS}
+ newEvent,setMeta,delEvent,addTicket,delTicket,delAll,resetEntry,resetAll,resetDev,devEntries,entryMap,entryOf,devices,markEntry,bump,setName,setAct,findTicket,mergeEvent,b64,unb64,ONLINE_MS}
 })();
